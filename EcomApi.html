@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Ecom Api </title>
+    <style>
+        * {
+            padding: 0px;
+            margin: 0px;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            padding: 5px 0px;
+            border: 0.1px solid red;
+            text-align: center;
+        }
+
+        .main {
+            width: 100%;
+            display: flex;
+            margin: 20px 0px;
+            border: 0.1px solid red;
+        }
+
+        .categoryList {
+            width: 25%;
+            padding: 5px;
+            border: 0.1px solid black;
+        }
+
+        .productList {
+            width: 75%;
+            padding: 5px;
+            border: 0.1px solid green;
+        }
+
+        .category {
+            font-weight: bold;
+            padding: 5px 0px;
+            font-size: 25px;
+            margin: 5px 50px;
+        }
+
+        .showAllProducts {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-around;
+            border: 0.1px solid red;
+        }
+
+        .product {
+            width: 22%;
+            margin: 20px 0px;
+            border: 0.1px solid red;
+        }
+
+        .productImg {
+            height: 300px;
+            border: 0.1px solid red;
+        }
+
+        .productImg>img {
+            width: 100%;
+            height: 100%;
+        }
+
+        .productTitle {
+            padding: 5px;
+            font-size: 20px;
+            border: 0.1px solid red;
+        }
+
+        .pagination {
+            padding: 10px;
+            margin: 10px;
+            border: 0.1px solid red;
+            background-color: cyan;
+        }
+
+        .pagination>button {
+            padding: 5px 10px;
+            font-size: 20px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <h1> Ecom Api </h1>
+    <div class="main">
+        <div class="categoryList">
+            <h1> Categories </h1>
+
+        </div>
+        <div class="productList">
+            <h1> Products </h1>
+            <div class="showAllProducts">
+
+            </div>
+            <div class="pagination">
+
+            </div>
+        </div>
+    </div>
+</body>
+<script>
+
+    let categoryList = document.querySelector('.categoryList');
+
+    let showAllProducts = document.querySelector('.showAllProducts');
+
+    let pagination = document.querySelector('.pagination');
+
+    let allProducts, FinalProducts;
+
+    let DataAccordingPage = (page = 1) => {
+
+        FinalProducts = allProducts.slice((page - 1) * 20, page * 20);
+
+        showFinalProduct();
+
+    }
+
+    let showFinalProduct = () => {
+
+        showAllProducts.innerHTML = '';
+
+        FinalProducts.map(
+            (v, i) => {
+
+                let product = `
+                        
+                            <div class="product">
+                                <div class="productImg">
+                                    <img src="${v.thumbnail}" alt="">
+                                </div>
+                                <div class="productTitle">
+                                    ${v.title}
+                                </div>
+                                <div class="productTitle">
+                                    Price : $ ${v.price}
+                                </div>
+                                <div class="productTitle">
+                                    Rating : ${v.rating}
+                                </div>
+                                <div class="productTitle">
+                                    Category : ${v.category}
+                                </div>
+                            </div>
+
+                        `;
+
+                showAllProducts.innerHTML = showAllProducts.innerHTML + product;
+            }
+        )
+
+    }
+
+    let getAllproducts = (seletedCategory = '') => {
+
+        showAllProducts.innerHTML = '';
+
+        pagination.innerHTML = '';
+
+        let Api;
+
+        if (seletedCategory == '') {
+
+            Api = `https://dummyjson.com/products?limit=194`;
+
+        } else {
+
+            Api = `https://dummyjson.com/products/category/${seletedCategory}`;
+
+        }
+
+
+        fetch(Api).then(
+            (res) => {
+                return res.json();
+            }
+        ).then(
+            (response) => {
+                allProducts = response.products;
+
+                let totalProducts = allProducts.length;
+
+                let pageCount = Math.ceil(totalProducts / 20);
+
+
+                for (let i = 1; i <= pageCount; i++) {
+
+                    let btn = `
+                        <button onclick="DataAccordingPage(${i})"> ${i} </button>
+                    `;
+
+                    pagination.innerHTML = pagination.innerHTML + btn;
+                }
+
+                DataAccordingPage();
+
+
+            }
+        )
+
+    };
+
+    let getAllcategory = async () => {
+
+        let Api = `https://dummyjson.com/products/category-list`;
+
+        let res = await fetch(Api);
+
+        let response = await res.json();
+
+
+        response.map(
+            (v, i) => {
+
+                let category = `
+                    <div class="category">
+                        <input type="checkbox" value="${v}" onclick="getSeletedCategory()"/>
+                        <span> ${v} </span>
+                    </div>
+               `;
+
+                categoryList.innerHTML = categoryList.innerHTML + category;
+            }
+        );
+
+
+    }
+
+    let getSeletedCategory = () => {
+
+        let seletedCategory;
+
+        let AllCheckbox = document.querySelectorAll('input');
+
+        AllCheckbox.forEach(
+            (checkbox, i) => {
+
+                if (checkbox.checked == true) {
+
+                    seletedCategory = checkbox.value;
+
+                }
+            }
+        )
+
+        getAllproducts(seletedCategory)
+
+
+    }
+
+    getAllcategory();
+
+    getAllproducts();
+
+    
+
+
+</script>
+
+</html>
